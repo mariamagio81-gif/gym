@@ -59,11 +59,11 @@ nav .on{opacity:1;color:var(--brass);border-top-color:var(--brass)}
 .pl.ready,.pl.warm,.pl.cool{background:var(--brass);color:var(--ink)}.pl.fin{background:var(--deep);color:var(--sand)}
 .top{display:flex;gap:12px;align-items:center;width:100%}.top>button{font-size:22px;width:40px;height:40px}
 .bar{flex:1;height:6px;background:#00000026;border-radius:9px}.bar i{display:block;height:100%;width:0;background:currentColor;border-radius:9px}
-.pl h2{font-size:clamp(32px,9vw,46px);margin-top:18px}
-.ring{position:relative;width:min(70vw,290px);aspect-ratio:1;margin:auto}
+.pl h2{font-size:clamp(28px,8vw,40px);margin-top:10px}.fg{width:min(78vw,300px);margin:8px auto 0;background:#ffffff40;border-radius:14px;padding:4px}.fg svg{display:block;width:100%}
+.ring{position:relative;width:min(46vw,190px);aspect-ratio:1;margin:8px auto}
 .ring svg{display:block;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:7}
 .tr{stroke:currentColor;opacity:.2}#rg{stroke:currentColor;stroke-dasharray:339.3;stroke-linecap:round}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 min(30vw,128px)/1 "Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 min(21vw,80px)/1 "Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed}
 .ctl{display:flex;gap:18px;align-items:center}.ctl button{width:62px;height:62px;border-radius:50%;border:2px solid currentColor;font-size:22px}
 #pp{width:82px;height:82px;background:var(--ink);color:var(--sand);border-color:var(--ink)}
 .pl ul{list-style:none;padding:0;margin:8px 0}
@@ -117,14 +117,15 @@ const PR={
 0:{t:'Ανάπαυση και κινητικότητα',f:'Χαλαρές διατάσεις, προαιρετικό',mob:1,
  m:['Γάτα και αγελάδα','Στάση παιδιού','Στροφές θώρακα στα τέσσερα','Σκύλος που κοιτάζει κάτω','Χαμηλό προβάδισμα, δεξί πόδι μπροστά','Χαμηλό προβάδισμα, αριστερό πόδι μπροστά','Στροφή κορμού ξαπλωτά','Χαλάρωση και αργές ανάσες']}
 };
+const hl=x=>`<button class="hl" data-a="hown" data-n="${x}">${x}</button>`;
 const nm=e=>Array.isArray(e)?e[S.lvl-1]:e;
 function steps(k,L){const d=PR[k],T=d.mob?{w:45,r:15}:TM[L],R=d.mob?1:2,out=[{k:'ready',d:5,name:'Ετοιμάσου',tag:'Ξεκινάμε'}];
  const nmL=e=>Array.isArray(e)?e[L-1]:e;
- if(!d.mob)d.w.forEach((x,i)=>out.push({k:'warm',d:30,name:x,tag:`Ζέσταμα ${i+1} από ${d.w.length}`}));
- const seq=[];for(let r=1;r<=R;r++)d.m.forEach((e,i)=>seq.push({k:'work',d:T.w,h:(HM[k]||[])[i],name:nmL(e),tag:d.mob?`Άσκηση ${i+1} από ${d.m.length}`:`Γύρος ${r} από ${R}, άσκηση ${i+1} από ${d.m.length}`}));
- seq.forEach((s,i)=>{out.push(s);if(i<seq.length-1)out.push({k:'rest',d:T.r,name:'Ανάπαυση',next:seq[i+1].name})});
- if(!d.mob){out.push({k:'rest',d:10,name:'Ανάσα',next:d.c[0]});d.c.forEach((x,i)=>out.push({k:'cool',d:30,name:x,tag:`Αποθεραπεία ${i+1} από ${d.c.length}`}))}
- return out}
+ if(!d.mob)d.w.forEach((x,i)=>out.push({k:'warm',d:30,h:NK[x],name:x,tag:`Ζέσταμα ${i+1} από ${d.w.length}`}));
+ const seq=[];for(let r=1;r<=R;r++)d.m.forEach((e,i)=>seq.push({k:'work',d:T.w,h:d.mob?NK[e]:(HM[k]||[])[i],name:nmL(e),tag:d.mob?`Άσκηση ${i+1} από ${d.m.length}`:`Γύρος ${r} από ${R}, άσκηση ${i+1} από ${d.m.length}`}));
+ seq.forEach((s,i)=>{out.push(s);if(i<seq.length-1)out.push({k:'rest',d:T.r,name:'Ανάπαυση',h:seq[i+1].h,next:seq[i+1].name})});
+ if(!d.mob){out.push({k:'rest',d:10,name:'Ανάσα',h:NK[d.c[0]],next:d.c[0]});d.c.forEach((x,i)=>out.push({k:'cool',d:30,h:NK[x],name:x,tag:`Αποθεραπεία ${i+1} από ${d.c.length}`}))}
+ out[0].h=out[1].h;return out}
 const mins=(k,L)=>Math.ceil(steps(k,L).reduce((a,s)=>a+(s.k==='ready'?0:s.d),0)/60);
 // στατιστικά
 const done=()=>new Set(S.log.map(l=>l.d));
@@ -172,8 +173,42 @@ skater:['Πήδα πλάγια από το ένα πόδι στο άλλο σα�
 knees:['Τρέξιμο στη θέση με τα γόνατα μέχρι το ύψος των ισχίων και χέρια εναλλάξ. Στο εύκολο επίπεδο: βηματιστά, χωρίς άλμα.',[[50,8,50,14,50,30,56,22,50,18,64,30,64,44,'M50 30L50 52'],[50,8,50,14,50,30,44,22,50,18,50,42,50,52,'M50 30L64 30L64 44']]],
 hop:['Εύκολο: μικρά άλματα στις μύτες. Μεσαίο: άλματα με ψηλά γόνατα. Δύσκολο: tuck jump, εκτινάσσεσαι και φέρνεις τα γόνατα προς το στήθος. Πάντα απαλή προσγείωση με λυγισμένα γόνατα.',[BQ,[50,0,50,6,50,22,58,12,64,18,60,18,52,28]]],
 heel:['Όρθιος, ανέβα στις μύτες και άφησε τις φτέρνες να χτυπήσουν απαλά το πάτωμα. Η μικρή πρόσκρουση ερεθίζει τα οστά. Στα δύσκολα επίπεδα: με squat ή σε ένα πόδι.',[[50,2,50,8,50,24,54,16,56,24,50,36,50,48,'M50 48L57 52'],[50,6,50,12,50,28,54,20,56,28,50,40,50,52,'M50 52L57 52']]]};
-const fig=(p,x)=>`<svg viewBox="0 -8 100 64" role="img" aria-label="Σκίτσο θέσης"><path d="M0 52.5H100" stroke="currentColor" stroke-opacity=".35" fill="none"/><g stroke="currentColor" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${x||''}<circle cx="${p[0]}" cy="${p[1]}" r="3.6"/><path d="M${p[0]} ${p[1]}L${p[2]} ${p[3]}L${p[4]} ${p[5]}M${p[2]} ${p[3]}L${p[6]} ${p[7]}L${p[8]} ${p[9]}M${p[4]} ${p[5]}L${p[10]} ${p[11]}L${p[12]} ${p[13]}${p[14]||''}"/></g></svg>`;
-function how(key,name){const h=HW[key];if(!h)return;const w=$('#hw');w.hidden=false;w.innerHTML=`<div class="top"><button data-a="hx" aria-label="Κλείσιμο">✕</button></div><h1 class="big t">${name}</h1><div class="sk">${h[1].map((p,i)=>`<div>${fig(p,h[2])}${i+1}</div>`).join('')}</div><p>${h[0]}</p>`;w.scrollTo(0,0)}
+Object.assign(HW,{
+armc:['Όρθιος, με τεντωμένα χέρια. Κάνε μεγάλους αργούς κύκλους με τους ώμους, πρώτα προς τα εμπρός και στα μισά του χρόνου προς τα πίσω.',[[50,8,50,14,50,30,50,6,50,-2,50,41,50,52],[50,8,50,14,50,30,58,14,66,14,50,41,50,52],[50,8,50,14,50,30,52,22,54,30,50,41,50,52],[50,8,50,14,50,30,42,14,34,14,50,41,50,52]]],
+catcow:['Στα τέσσερα, χέρια κάτω από τους ώμους και γόνατα κάτω από τα ισχία. Στρογγύλεψε την πλάτη κοιτώντας προς τη λεκάνη (γάτα), μετά βύθισε τη μέση και σήκωσε το κεφάλι (αγελάδα). Αργά, με την ανάσα.',[[64,40,58,32,32,26,60,41,60,50,32,50,18,50],[68,22,58,28,32,34,60,40,60,50,32,50,18,50]]],
+wallpush:['Όρθιος, ένα βήμα από τον τοίχο, με τις παλάμες στον τοίχο στο ύψος των ώμων. Λύγισε τους αγκώνες φέρνοντας το στήθος προς τον τοίχο και σπρώξε πίσω. Είναι ελαφριά κάμψη, για ζέσταμα.',[[62,10,58,16,46,30,66,18,72,20,40,41,34,52],[70,10,66,16,52,30,62,22,72,20,44,41,34,52]],'<path d="M75 -6V52"/>'],
+hipc:['Όρθιος, χέρια στη μέση, πόδια στο πλάτος των ώμων. Κάνε μεγάλους κύκλους με τα ισχία, μισό χρόνο προς κάθε κατεύθυνση, με τον κορμό όσο γίνεται ακίνητο.',[[50,8,50,14,45,30,56,22,45,30,47,41,50,52],[50,8,50,14,55,30,56,22,55,30,53,41,50,52]]],
+legswing:['Όρθιος, με στήριξη σε τοίχο ή καρέκλα αν χρειάζεται. Ταλάντευσε το ένα πόδι ίσιο μπρος-πίσω, ελεγχόμενα, και μετά το άλλο. Κορμός όρθιος.',[[50,8,50,14,50,30,54,22,56,30,60,36,70,42,'M50 30L50 41L50 52'],[50,8,50,14,50,30,54,22,56,30,40,38,30,44,'M50 30L50 41L50 52']]],
+twist:['Όρθιος, χέρια λυγισμένα μπροστά στο στήθος. Στρίψε τον κορμό δεξιά και αριστερά, με τα ισχία να μένουν μπροστά. Η κίνηση έρχεται από τη μέση.',[[50,8,50,14,50,30,58,18,66,18,50,41,50,52],[50,8,50,14,50,30,42,18,34,18,50,41,50,52]]],
+hug:['Ξαπλωτά, φέρε τα γόνατα προς το στήθος και αγκάλιασέ τα. Κράτα 2-3 δευτ., άπλωσε και επανέλαβε. Χαλαρώνει τη μέση.',[[10,48,18,50,40,50,26,50,34,50,58,50,76,50],[10,48,18,50,40,50,32,44,50,38,52,36,38,42]]],
+pogo:['Όρθιος, κάνε μικρά γρήγορα αναπηδήματα στις μύτες με σχεδόν ίσια γόνατα και ελαφριά προσγείωση. Ζεσταίνει γάμπες και αστραγάλους.',[[50,2,50,8,50,24,54,16,56,24,50,36,50,48,'M50 48L57 52'],[50,-3,50,3,50,19,54,11,56,19,50,31,50,43,'M50 43L57 47']]],
+ankle:['Όρθιος σε ένα πόδι (με στήριξη αν χρειαστεί). Με το άλλο ακούμπησε τη μύτη στο πάτωμα και κάνε μικρούς κύκλους με τον αστράγαλο, μισό χρόνο προς κάθε πλευρά. Μετά άλλαξε πόδι.',[[50,8,50,14,50,30,54,22,56,30,50,41,50,52,'M50 30L56 42L54 50L60 52'],[50,8,50,14,50,30,54,22,56,30,50,41,50,52,'M50 30L56 42L58 50L64 50']]],
+chest:['Όρθιος, ένωσε τα χέρια πίσω από την πλάτη. Σήκωσέ τα ελαφρά και άνοιξε το στήθος με τους ώμους πίσω. Κράτα και ανάπνεε αργά.',[[50,8,50,14,50,30,46,22,44,30,50,41,50,52],[50,8,50,14,50,30,42,22,36,28,50,41,50,52]]],
+tri:['Σήκωσε το ένα χέρι και λύγισέ το ώστε η παλάμη να πέσει πίσω από τον αυχένα. Με το άλλο χέρι πίεσε ελαφρά τον αγκώνα προς τα πίσω. Κράτα και άλλαξε χέρι.',[[50,8,50,14,50,30,56,2,50,12,50,41,50,52],[50,8,50,14,50,30,56,2,50,12,50,41,50,52,'M52 16L62 6L57 2']]],
+child:['Γονάτισε και κάτσε προς τις φτέρνες, αφήνοντας το στήθος να κατέβει προς τους μηρούς και τα χέρια να απλωθούν μπροστά στο πάτωμα. Χαλάρωσε και ανάπνεε βαθιά.',[[66,27,58,30,32,30,60,40,60,50,32,50,18,50],[64,46,56,42,26,40,66,48,78,50,30,48,16,50]]],
+quad:['Όρθιος (με στήριξη αν χρειαστεί). Λύγισε το ένα γόνατο, πιάσε τον αστράγαλο και φέρε τη φτέρνα προς τον γλουτό, με τα γόνατα κοντά. Κράτα και άλλαξε πόδι.',[S0,[50,8,50,14,50,30,46,24,40,32,50,41,50,52,'M50 30L52 42L40 32']]],
+ham:['Όρθιος, βάλε το ένα πόδι μπροστά με τη φτέρνα στο πάτωμα και ίσιο γόνατο. Γείρε τον κορμό μπροστά με ίσια πλάτη μέχρι να νιώσεις τράβηγμα πίσω στον μηρό. Κράτα και άλλαξε πόδι.',[S0,[60,12,56,18,46,30,62,30,66,44,58,40,68,52,'M46 30L36 42L30 52']]],
+glute:['Ξαπλωτά με λυγισμένα γόνατα. Ακούμπησε τον αστράγαλο του ενός ποδιού στο αντίθετο γόνατο και τράβηξε το κάτω πόδι προς το στήθος. Κράτα και άλλαξε πλευρά.',[[10,48,18,50,40,50,26,50,34,50,52,38,56,52],[10,48,18,50,40,50,32,44,50,38,48,34,58,44,'M40 50L52 36L58 38']]],
+cobra:['Μπρούμυτα, παλάμες δίπλα στο στήθος. Σπρώξε και σήκωσε το στήθος με τα ισχία στο πάτωμα και τους ώμους μακριά από τα αυτιά. Κράτα ήπια και ανάπνεε. Σταμάτα αν πονάει η μέση.',[[76,46,68,48,42,48,64,48,68,50,26,48,10,48],[70,30,64,38,40,48,63,44,62,50,26,48,10,48]]],
+spin:['Ξαπλωτά, γόνατα λυγισμένα και χέρια ανοιχτά. Άφησε τα γόνατα να πέσουν αργά προς τη μία πλευρά, κοιτώντας προς την άλλη. Κράτα και άλλαξε πλευρά.',[[10,48,18,50,40,50,26,50,34,50,52,36,56,52],[10,48,18,50,40,50,26,50,34,50,52,46,60,50]]],
+backhug:['Όρθιος, αγκάλιασε τον εαυτό σου και στρογγύλεψε την πάνω πλάτη με το κεφάλι προς το στήθος. Ανάπνεε και νιώσε το τέντωμα ανάμεσα στις ωμοπλάτες.',[S0,[56,14,52,18,46,32,62,22,56,26,48,41,50,52]]],
+shx:['Φέρε το ένα χέρι ίσιο απέναντι από το στήθος και πίεσέ το με τον αντιβράχιο του άλλου χεριού. Κράτα και άλλαξε χέρι.',[S0,[50,8,50,14,50,30,60,16,66,16,50,41,50,52,'M50 14L58 18L62 16']]],
+calf:['Παλάμες στον τοίχο, το ένα πόδι πίσω ίσιο με τη φτέρνα στο πάτωμα και το άλλο λυγισμένο μπροστά. Γείρε προς τον τοίχο μέχρι να νιώσεις τράβηγμα στη γάμπα. Κράτα και άλλαξε πόδι.',[[65,8,60,14,46,28,68,16,76,18,34,40,22,52,'M46 28L60 40L60 52'],[69,10,64,16,50,28,70,18,76,18,36,40,22,52,'M50 28L62 40L62 52']],'<path d="M77 -6V52"/>'],
+thor:['Στα τέσσερα, με το ένα χέρι πίσω από το κεφάλι. Άνοιξε τον αγκώνα προς το ταβάνι στρίβοντας το στήθος και γύρισε πάλι κάτω. Μισός χρόνος για κάθε πλευρά.',[[66,27,58,30,32,30,60,40,60,50,32,50,18,50,'M58 30L54 38L66 27'],[66,27,58,30,32,30,60,40,60,50,32,50,18,50,'M58 30L62 14L66 27']]],
+dog:['Από τα τέσσερα σήκωσε τα ισχία ψηλά σχηματίζοντας ανάποδο V. Πίεσε παλάμες και φτέρνες προς το πάτωμα, με το κεφάλι ανάμεσα στα χέρια. Ανάπνεε αργά.',[[63,30,56,28,36,14,60,40,62,50,25,32,12,50],[64,32,56,28,36,14,60,40,62,50,25,33,14,50]]],
+llunge:['Βήμα μπροστά με το ένα πόδι (γόνατο πάνω από τον αστράγαλο) και το πίσω γόνατο στο πάτωμα. Σήκωσε τα χέρια ψηλά και σπρώξε ελαφρά τα ισχία μπροστά. Κράτα και κάνε το ίδιο με το άλλο πόδι.',[[50,2,48,8,46,36,52,22,58,34,62,38,62,52,'M46 36L32 50L20 50'],[48,2,48,8,46,36,54,0,54,-8,62,38,62,52,'M46 36L32 50L20 50']]],
+relax:['Ξάπλωσε ανάσκελα, πόδια λίγο ανοιχτά και χέρια δίπλα στο σώμα με τις παλάμες προς τα πάνω. Ανάπνεε βαθιά από την κοιλιά και άφησε όλο το σώμα να βαρύνει.',[[10,48,18,50,40,50,28,50,36,50,58,50,76,50],[10,48,18,49,40,49,28,50,36,50,58,50,76,50]]]});
+const NK={'Κύκλοι ώμων':'armc','Jumping jacks':'jack','Γάτα και αγελάδα':'catcow','Αργές κάμψεις στον τοίχο':'wallpush','Βήμα στη θέση, ψηλά γόνατα':'knees','Αιωρήσεις ποδιών':'legswing','Squat στον αέρα, αργά':'squat','Κύκλοι ισχίων':'hipc','Στροφές κορμού όρθιος':'twist','Αγκαλιά γονάτων ξαπλωτά':'hug','Βήμα στη θέση':'knees','Ψηλά γόνατα στη θέση':'knees','Squat στον αέρα':'squat','Ελαφρά πηδηματάκια στις μύτες':'pogo','Κύκλοι αστραγάλων':'ankle','Διάταση στήθους':'chest','Διάταση τρικεφάλων':'tri','Στάση παιδιού':'child','Διάταση τετρακεφάλων':'quad','Διάταση ισχιοκνημιαίων':'ham','Διάταση γλουτών ξαπλωτά':'glute','Στάση κόμπρας':'cobra','Στροφή κορμού ξαπλωτά':'spin','Στάση παιδιού με χέρια μπροστά':'child','Αγκαλιά πλάτης':'backhug','Διάταση ώμων σταυρωτά':'shx','Διάταση γάμπας':'calf','Στροφές θώρακα στα τέσσερα':'thor','Σκύλος που κοιτάζει κάτω':'dog','Χαμηλό προβάδισμα, δεξί πόδι μπροστά':'llunge','Χαμηλό προβάδισμα, αριστερό πόδι μπροστά':'llunge','Χαλάρωση και αργές ανάσες':'relax'};
+const fig=(p,x)=>{const L=(a,b,c,d)=>`M${p[a]} ${p[a+1]}L${p[b]} ${p[b+1]}${c!=null?`L${p[c]} ${p[c+1]}`:''}`;return `<svg viewBox="0 -8 100 64" role="img" aria-label="Σκίτσο θέσης"><path d="M0 52.5H100" stroke="currentColor" stroke-opacity=".35" fill="none"/><g stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">${x?`<g stroke-width="2" opacity=".6">${x}</g>`:''}<path stroke-width="3" d="${L(4,10,12)}${p[14]||''}"/><path stroke-width="3" d="${L(2,6,8)}"/><path stroke-width="6" d="${L(0,2)} ${L(2,4)}"/><circle cx="${p[0]}" cy="${p[1]}" r="4.2" fill="currentColor" stroke="none"/></g></svg>`};
+const stopA=el=>{if(el&&el._r)cancelAnimationFrame(el._r)};
+const nums=t=>t.match(/-?\d+(\.\d+)?/g).map(Number);
+function mix(a,b,u){const q=a.slice(0,14).map((v,i)=>v+(b[i]-v)*u),x=a[14],y=b[14];
+ if(x&&y&&nums(x).length===nums(y).length){const na=nums(x),nb=nums(y);let k=0;q[14]=x.replace(/-?\d+(\.\d+)?/g,()=>{const v=na[k]+(nb[k]-na[k])*u;k++;return v.toFixed(1)})}else q[14]=u<.5?x:y;return q}
+function play(el,key){stopA(el);const h=HW[key];if(!h){el.hidden=true;return}el.hidden=false;const pl=h[1],n=pl.length,c=2*(n-1),t0=performance.now();
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.innerHTML=fig(pl[0],h[2]);return}
+ const fr=t=>{const pos=((t-t0)/900)%c,idx=pos<n-1?pos:c-pos,i=Math.min(Math.floor(idx),n-2);let u=Math.min(1,Math.max(0,(idx-i-.12)/.76));u=(1-Math.cos(Math.PI*u))/2;
+  el.innerHTML=fig(mix(pl[i],pl[i+1],u),h[2]);el._r=requestAnimationFrame(fr)};el._r=requestAnimationFrame(fr)}
+function how(key,name){const h=HW[key];if(!h)return;const w=$('#hw');w.hidden=false;w.innerHTML=`<div class="top"><button data-a="hx" aria-label="Κλείσιμο">✕</button></div><h1 class="big t">${name}</h1><div class="fg" id="hf" style="width:100%;max-width:420px;margin:12px auto"></div><p>${h[0]}</p><p class="mut">Οι βασικές θέσεις της κίνησης:</p><div class="sk">${h[1].map((p,i)=>`<div>${fig(p,h[2])}${i+1}</div>`).join('')}</div>`;play($('#hf'),key);w.scrollTo(0,0)}
 // οθόνες
 let V={t:'t',d:new Date().getDay()};
 const hdr=()=>{const r=rk(S.xp),s=streak();return `<div class="hd">${ins(r.i)}<div><h2>${r.n}</h2><small>${S.xp} XP${r.b?' από '+r.b:''}, σερί ${s} ${s===1?'ημέρα':'ημέρες'}</small><div class="xb"><i style="width:${r.p}%"></i></div></div></div>`};
@@ -184,8 +219,8 @@ function tToday(){const k=V.d,d=PR[k],L=S.lvl,T=TM[L],tn=new Date().getDay(),dn=
  +`<div class="chips" role="group" aria-label="Επίπεδο">${[1,2,3].map(i=>`<button class="${i===L?'on':''}" data-a="lv" data-v="${i}">${TM[i].n}</button>`).join('')}</div>`
  +`<p class="mut">${d.mob?'45 δευτ. κάθε κίνηση, 15 δευτ. ανάπαυση':`${T.w} δευτ. άσκηση, ${T.r} δευτ. ανάπαυση, 2 γύροι`}</p>`
  +`<div class="card"><span class="mut">${DN[k]}${k===tn?' (σήμερα)':''}${dn&&k===tn?', ολοκληρώθηκε ✓':''}</span><h1 class="big t">${d.t}</h1><p>${d.f}</p><p><b>${mins(k,L)} λεπτά</b> συνολικά${d.mob?'':', με ζέσταμα και αποθεραπεία'}</p>
- <ol class="ex">${d.m.map((e,i)=>d.mob?`<li>${nm(e)}</li>`:`<li><button class="hl" data-a="how" data-i="${i}">${nm(e)}</button></li>`).join('')}</ol>${d.mob?'':'<p class="mut">Πάτα μια άσκηση για σκίτσο και οδηγίες.</p>'}
- ${d.mob?'':`<details><summary>Ζέσταμα και αποθεραπεία</summary><p class="mut">Ζέσταμα: ${d.w.join(', ')}.</p><p class="mut">Αποθεραπεία: ${d.c.join(', ')}.</p></details>`}
+ <ol class="ex">${d.m.map((e,i)=>d.mob?`<li>${hl(e)}</li>`:`<li><button class="hl" data-a="how" data-i="${i}">${nm(e)}</button></li>`).join('')}</ol><p class="mut">Πάτα μια άσκηση για κινούμενο σκίτσο και οδηγίες.</p>
+ ${d.mob?'':`<details open><summary>Ζέσταμα και αποθεραπεία</summary><p class="mut">Ζέσταμα: ${d.w.map(hl).join(', ')}.</p><p class="mut">Αποθεραπεία: ${d.c.map(hl).join(', ')}.</p></details>`}
  ${k!==tn?`<button class="b2 o" data-a="back">Πίσω στη σημερινή</button>`:''}</div>
  <p class="mut">Αν νιώσεις πόνο σε αρθρώσεις ή έχεις πρόβλημα υγείας, προσάρμοσε τις ασκήσεις (π.χ. χωρίς άλματα) και συμβουλέψου γιατρό.</p>`}
 const tWeek=()=>hdr()+`<div class="card">${ORDER.map((k,i)=>{const y=ymd(addD(mon(new Date()),i)),o=done().has(y);return `<button class="row${k===new Date().getDay()?' tdy':''}" data-a="pick" data-d="${k}"><span class="dn">${DS[k]}</span><div><b>${PR[k].t}</b><span class="mut">${PR[k].f}</span></div><span class="st">${o?'✓':''}</span></button>`}).join('')}</div><p class="mut">Πάτα μια ημέρα για να τη δεις ή να την κάνεις όποτε θέλεις.</p>`;
@@ -203,18 +238,18 @@ document.addEventListener('visibilitychange',()=>{if(P&&!document.hidden)wake()}
 function go(){const k=V.d,L=S.lvl,ss=steps(k,L);let c=0;const cum=ss.map(s=>{const x=c;c+=s.d;return x});
  P={k,L,ss,cum,tot:c,i:0,pa:false};try{AC=AC||new AudioContext()}catch(e){}wake();
  const p=$('#pl');p.hidden=false;
- p.innerHTML=`<div class="top"><button data-a="quit" aria-label="Έξοδος">✕</button><div class="bar"><i id="pb"></i></div></div><p id="tag" aria-live="polite"></p><h2 id="nm"></h2><div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="54"/><circle id="rg" cx="60" cy="60" r="54"/></svg><b id="tm"></b></div><p id="nx" class="mut" style="color:inherit;opacity:.85;min-height:24px"></p><div class="ctl"><button data-a="prev" aria-label="Προηγούμενο">⏮</button><button id="pp" data-a="pause" aria-label="Παύση">⏸</button><button data-a="skip" aria-label="Επόμενο">⏭</button></div><button id="hb" class="b2 o" data-a="howp" style="color:inherit;border-color:currentColor;margin-top:14px">Πώς γίνεται;</button>`;
+ p.innerHTML=`<div class="top"><button data-a="quit" aria-label="Έξοδος">✕</button><div class="bar"><i id="pb"></i></div></div><p id="tag" aria-live="polite"></p><h2 id="nm"></h2><div id="fg" class="fg"></div><div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="54"/><circle id="rg" cx="60" cy="60" r="54"/></svg><b id="tm"></b></div><p id="nx" class="mut" style="color:inherit;opacity:.85;min-height:24px"></p><div class="ctl"><button data-a="prev" aria-label="Προηγούμενο">⏮</button><button id="pp" data-a="pause" aria-label="Παύση">⏸</button><button data-a="skip" aria-label="Επόμενο">⏭</button></div><button id="hb" class="b2 o" data-a="howp" style="color:inherit;border-color:currentColor;margin-top:14px">Πώς γίνεται;</button>`;
  begin(0);P.iv=setInterval(tick,100)}
 function begin(i,carry=0){P.i=i;const s=P.ss[i];P.end=Date.now()+s.d*1000-carry;P.bp=-1;P.pa=false;const pb=$('#pp');if(pb)pb.textContent='⏸';
  $('#pl').className='pl '+s.k;$('#tag').textContent=s.tag||'';$('#nm').textContent=s.name;$('#nx').textContent=s.next?'Επόμενο: '+s.next:(s.k==='ready'?'Πρώτη άσκηση: '+P.ss[1].name:'');
- $('#hb').style.visibility=s.h?'visible':'hidden';if(s.k==='work'){beep(880,.25);vib(200)}else if(s.k==='rest')beep(440,.2)}
+ $('#hb').style.visibility=s.h?'visible':'hidden';{const f=$('#fg');if(s.h)play(f,s.h);else{stopA(f);f.hidden=true}}if(s.k==='work'){beep(880,.25);vib(200)}else if(s.k==='rest')beep(440,.2)}
 function tick(){if(P.pa)return;let rem=P.end-Date.now();
  while(rem<=0){if(P.i>=P.ss.length-1)return fin();const c=-rem;begin(P.i+1,c);rem=P.end-Date.now()}
  const s=P.ss[P.i],sec=Math.ceil(rem/1000);
  $('#tm').textContent=sec;$('#rg').style.strokeDashoffset=339.3*(1-rem/(s.d*1000));
  $('#pb').style.width=((P.cum[P.i]+s.d-rem/1000)/P.tot*100)+'%';
  if(sec<=3&&sec!==P.bp){P.bp=sec;beep(660,.08)}}
-function fin(){clearInterval(P.iv);try{WL&&WL.release()}catch(e){}
+function fin(){clearInterval(P.iv);stopA($('#fg'));try{WL&&WL.release()}catch(e){}
  const now=new Date(),t=ymd(now),first=!S.log.some(l=>l.d===t),mob=PR[P.k].mob;
  const old=rk(S.xp),before=new Set(Object.keys(S.bd));
  S.log.push({d:t,k:P.k,l:P.L,s:P.tot-5});
@@ -241,9 +276,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  else if(a==='reset'){if(confirm('Να διαγραφεί όλη η πρόοδος;')){S={lvl:1,log:[],bd:{},wb:{},xp:0,snd:true,vib:true,nu:0};save();render()}}
  else if(a==='go')go();
  else if(a==='how')how(HM[V.d][+el.dataset.i],nm(PR[V.d].m[+el.dataset.i]));
- else if(a==='hx')$('#hw').hidden=true;
- else if(a==='howp'){const c=P.ss[P.i];if(!P.pa){P.pa=true;P.rem=P.end-Date.now();$('#pp').textContent='▶'}how(c.h,c.name)}
- else if(a==='quit'){if(confirm('Να σταματήσει η αποστολή; Δεν θα καταγραφεί.')){clearInterval(P.iv);try{WL&&WL.release()}catch(x){}P=null;$('#pl').hidden=true}}
+ else if(a==='hown')how(NK[el.dataset.n],el.dataset.n);
+ else if(a==='hx'){stopA($('#hf'));$('#hw').hidden=true}
+ else if(a==='howp'){const c=P.ss[P.i];if(!P.pa){P.pa=true;P.rem=P.end-Date.now();$('#pp').textContent='▶'}how(c.h,c.k==='ready'?P.ss[1].name:c.next||c.name)}
+ else if(a==='quit'){if(confirm('Να σταματήσει η αποστολή; Δεν θα καταγραφεί.')){clearInterval(P.iv);stopA($('#fg'));try{WL&&WL.release()}catch(x){}P=null;$('#pl').hidden=true}}
  else if(a==='pause'){if(P.pa){P.pa=false;P.end=Date.now()+P.rem;el.textContent='⏸'}else{P.pa=true;P.rem=P.end-Date.now();el.textContent='▶'}}
  else if(a==='skip'){if(P.i>=P.ss.length-1)fin();else begin(P.i+1)}
  else if(a==='prev'){begin(Math.max(0,P.i-1))}
